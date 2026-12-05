@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DevDNA — le code génétique d'un développeur GitHub</title>
+    <meta
+      name="description"
+      content="Entre un pseudo GitHub : DevDNA transforme dépôts, langages et activité publique en une identité visuelle unique, une double hélice et des cartes à partager en PNG ou SVG."
+    />
+    <meta name="theme-color" content="#0d0a24" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="DevDNA — le code génétique d'un développeur" />
+    <meta
+      property="og:description"
+      content="Chaque dépôt devient un gène. Découvre l'ADN GitHub de n'importe quel développeur."
+    />
+    <meta property="og:image" content="https://evo-devdna.netlify.app/social-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header class="top">
+      <a class="brand" href="./" aria-label="DevDNA, accueil">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            d="M9 3c0 8 14 8 14 13S9 21 9 29M23 3c0 8-14 8-14 13s14 5 14 13"
+            fill="none"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <path d="M11 8h10M12 24h8M14 16h4" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span><em>DevDNA</em><small>by Evo Dev Solutions</small></span>
+      </a>
+      <nav aria-label="Liens">
+        <button id="theme-toggle" class="ghost" aria-label="Basculer thème clair ou sombre" title="Thème clair / sombre">
+          ◐
+        </button>
+        <a class="ghost" href="https://github.com/evo-dev-solutions/devdna" target="_blank" rel="noopener">Code source ↗</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="kicker">Séquençage GitHub</p>
+        <h1 id="hero-title">Le code génétique<br />d'un développeur.</h1>
+        <p class="lede">
+          Chaque dépôt devient un gène, chaque langage une couleur. DevDNA lit l'activité publique d'un compte GitHub et en tire
+          une identité visuelle unique, sans jamais inventer un chiffre.
+        </p>
+        <form id="search" class="search" autocomplete="off" role="search">
+          <label class="sr-only" for="user-input">Pseudo GitHub</label>
+          <span class="at" aria-hidden="true">@</span>
+          <input id="user-input" type="text" spellcheck="false" placeholder="pseudo GitHub" required maxlength="60" />
+          <button type="submit">Séquencer</button>
+        </form>
+        <div class="examples" id="examples" aria-label="Exemples"></div>
+      </section>
+
+      <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+      <section class="profile" id="profile" hidden aria-label="Profil">
+        <div class="profile-grid">
+          <div class="dna-stage">
+            <svg id="helix" role="img" aria-label="Double hélice : un barreau par dépôt original"></svg>
+            <p class="dna-caption">
+              Un barreau = un dépôt original, du plus ancien (haut) au plus récent. Couleur : langage. Épaisseur : étoiles. Halo :
+              mis à jour ces 90 derniers jours.
+            </p>
+          </div>
+
+          <div class="identity">
+            <div class="who">
+              <img id="avatar" alt="" width="96" height="96" />
+              <div>
+                <h2 id="name"></h2>
+                <p class="login"><a id="login" target="_blank" rel="noopener"></a></p>
+                <p class="meta" id="meta"></p>
+              </div>
+            </div>
+            <p class="bio" id="bio"></p>
+            <div class="archetype">
+              <p class="kicker">Profil dominant</p>
+              <p class="arch-label" id="arch-label"></p>
+              <p class="arch-rule" id="arch-rule"></p>
+            </div>
+            <details class="traits">
+              <summary>Pourquoi ce profil ? <span id="trait-count"></span></summary>
+              <ul id="traits"></ul>
+            </details>
+          </div>
+
+          <div class="cards">
+            <article class="card stats" aria-label="Chiffres clés"><dl id="stats"></dl></article>
+            <article class="card">
+              <h3>Langages</h3>
+              <div id="lang-bar" class="lang-bar"></div>
+              <ul id="lang-list" class="lang-list"></ul>
+            </article>
+            <article class="card">
+              <h3>Dépôts créés par année</h3>
+              <div id="years"></div>
+            </article>
+            <article class="card">
+              <h3>Activité publique <small>90 derniers jours</small></h3>
+              <div id="activity" class="activity"></div>
+              <p class="hint" id="activity-sum"></p>
+            </article>
+            <article class="card">
+              <h3>Dépôts les plus étoilés</h3>
+              <ol id="top-repos" class="repo-list"></ol>
+            </article>
+            <article class="card">
+              <h3>Récemment actifs</h3>
+              <ol id="recent-repos" class="repo-list"></ol>
+            </article>
+            <article class="card wide">
+              <h3>Thèmes récurrents <small>topics des dépôts</small></h3>
+              <div id="topics" class="topics"></div>
+            </article>
+          </div>
+        </div>
+
+        <section class="studio" aria-labelledby="studio-title">
+          <div class="studio-head">
+            <h2 id="studio-title">Ta carte ADN</h2>
+            <div class="studio-controls">
+              <div class="seg" role="radiogroup" aria-label="Thème de la carte" id="card-themes"></div>
+              <div class="seg" role="radiogroup" aria-label="Format" id="card-formats">
+                <button role="radio" data-format="social">Réseaux 1200×630</button>
+                <button role="radio" data-format="readme">README 840×280</button>
+              </div>
+            </div>
+          </div>
+          <div class="preview" id="card-preview" aria-live="polite"></div>
+          <div class="studio-actions">
+            <button id="dl-png" class="primary">Télécharger en PNG</button>
+            <button id="dl-svg">Télécharger en SVG</button>
+            <button id="copy-link">Copier le lien</button>
+            <button id="copy-md">Copier le code README</button>
+          </div>
+          <p class="hint">
+            Pour ton profil GitHub : télécharge la carte au format README (SVG), dépose-la dans ton dépôt
+            <code>pseudo/pseudo</code>, puis colle le code copié dans ton README.
+          </p>
+        </section>
+
+        <aside class="notes" aria-label="Sources et limites">
+          <h3>Sources et limites</h3>
+          <ul id="notes"></ul>
+        </aside>
+      </section>
+    </main>
+
+    <div class="tooltip" id="tooltip" hidden></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <footer class="foot">
+      DevDNA est open source (MIT) · Données : API publique GitHub, interrogée depuis ton navigateur, mise en cache une heure ·
+      <a href="https://github.com/evo-dev-solutions" target="_blank" rel="noopener">Evo Dev Solutions</a>
+    </footer>
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
