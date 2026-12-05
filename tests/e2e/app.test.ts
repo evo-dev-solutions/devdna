@@ -42,14 +42,14 @@ describe('DevDNA', () => {
     await sequence(page);
     assert.equal(await page.textContent('#name'), 'Ada Test');
     const stats = (await page.textContent('#stats')) ?? '';
-    assert.match(stats, /36\s*dépôts originaux/);
-    assert.match(stats, /1\s?530\s*abonnés/);
-    assert.equal(await page.textContent('#arch-label'), 'Rayonnant');
-    assert.match((await page.textContent('#arch-rule')) ?? '', /≥ 1 000 étoiles/);
+    assert.match(stats, /36\s*original repositories/);
+    assert.match(stats, /1,530\s*followers/);
+    assert.equal(await page.textContent('#arch-label'), 'Influential');
+    assert.match((await page.textContent('#arch-rule')) ?? '', /≥ 1,000 stars/);
     const rungs = await page.locator('#helix .bp').count();
     assert.equal(rungs, 36);
-    assert.match((await page.textContent('#activity-sum')) ?? '', /64 événements/);
-    assert.match((await page.textContent('#notes')) ?? '', /90 derniers jours/);
+    assert.match((await page.textContent('#activity-sum')) ?? '', /64 events/);
+    assert.match((await page.textContent('#notes')) ?? '', /last 90 days/);
     assert.equal(new URL(page.url()).searchParams.get('u'), 'ada-test');
     assert.deepEqual(errors, []);
     await page.close();
@@ -115,13 +115,39 @@ describe('DevDNA', () => {
     await page.fill('#user-input', 'not a user!');
     await page.click('#search button[type=submit]');
     await page.waitForSelector('#status.error:not([hidden])');
-    assert.match((await page.textContent('#status')) ?? '', /invalide/);
+    assert.match((await page.textContent('#status')) ?? '', /Invalid GitHub username/);
     await page.fill('#user-input', 'ghost-404');
     await page.click('#search button[type=submit]');
-    await page.waitForFunction(() => /n’existe pas/.test(document.querySelector('#status')?.textContent ?? ''));
+    await page.waitForFunction(() => /does not exist/.test(document.querySelector('#status')?.textContent ?? ''));
     await page.fill('#user-input', 'limited');
     await page.click('#search button[type=submit]');
-    await page.waitForFunction(() => /Limite[\s\S]*Réessaie à/.test(document.querySelector('#status')?.textContent ?? ''));
+    await page.waitForFunction(() =>
+      /limit reached[\s\S]*Try again at/.test(document.querySelector('#status')?.textContent ?? ''),
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('English by default; French switch re-renders, persists and is shareable', async () => {
+    const { page, errors } = await openPage(browser, `${base}?u=ada-test`);
+    await page.waitForSelector('#profile:not([hidden])');
+    assert.equal(await page.getAttribute('html', 'lang'), 'en');
+    assert.equal(await page.textContent('#search button[type=submit]'), 'Sequence');
+    assert.equal(await page.textContent('#lang-toggle'), 'FR');
+    await page.click('#lang-toggle');
+    assert.equal(await page.getAttribute('html', 'lang'), 'fr');
+    assert.equal(await page.textContent('#search button[type=submit]'), 'Séquencer');
+    assert.equal(await page.textContent('#arch-label'), 'Rayonnant');
+    assert.match((await page.textContent('#stats')) ?? '', /dépôts originaux/);
+    assert.match((await page.textContent('#card-themes')) ?? '', /Nébuleuse/);
+    assert.match((await page.textContent('#card-preview')) ?? '', /abonnés/);
+    assert.equal(new URL(page.url()).searchParams.get('lang'), 'fr');
+    await page.reload();
+    await page.waitForSelector('#profile:not([hidden])');
+    assert.equal(await page.textContent('#lang-toggle'), 'EN');
+    await page.click('#lang-toggle');
+    assert.equal(await page.textContent('#arch-label'), 'Influential');
+    assert.equal(new URL(page.url()).searchParams.get('lang'), null);
     assert.deepEqual(errors, []);
     await page.close();
   });
