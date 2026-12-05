@@ -73,13 +73,13 @@ describe('analyze', () => {
   });
 
   test('notes document the data sources', () => {
-    assert.ok(p.notes.some((n) => /90 derniers jours/.test(n)));
-    assert.ok(p.notes.some((n) => /pondéré par la taille/.test(n)));
+    assert.ok(p.notes.some((n) => /last 90 days/.test(n)));
+    assert.ok(p.notes.some((n) => /weighted by repository size/.test(n)));
   });
 
   test('truncation is disclosed', () => {
     const t = analyze({ ...data, reposTruncated: true }, NOW);
-    assert.ok(t.notes.some((n) => /Seuls les/.test(n)));
+    assert.ok(t.notes.some((n) => /Only the/.test(n)));
   });
 
   test('empty accounts degrade gracefully', () => {
@@ -154,5 +154,24 @@ describe('building blocks', () => {
     assert.match(languageColor('Brainfuck-ish'), /^hsl\(/);
     assert.equal(languageColor(null), '#8b949e');
     assert.ok(luminance('#ffffff') > 0.99 && luminance('#000000') < 0.01);
+  });
+});
+
+describe('i18n', () => {
+  test('English by default, French on request, same keys in both', async () => {
+    const { DICTS, detectLang } = await import('../../src/i18n');
+    assert.equal(detectLang(''), 'en');
+    assert.equal(detectLang('?lang=fr'), 'fr');
+    assert.deepEqual(Object.keys(DICTS.fr).sort(), Object.keys(DICTS.en).sort());
+  });
+  test('plurals follow each language', async () => {
+    const { setLang, tn } = await import('../../src/i18n');
+    setLang('en', false);
+    assert.equal(tn('events', 1), '1 event');
+    assert.equal(tn('events', 2), '2 events');
+    setLang('fr', false);
+    assert.equal(tn('events', 0), '0 événement');
+    assert.equal(tn('events', 1234), '1\u202f234 événements');
+    setLang('en', false);
   });
 });
