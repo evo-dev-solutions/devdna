@@ -1,0 +1,15 @@
+{
+ "login": "ada-test",
+ "name": "Ada Test",
+ "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+ "html_url": "https://github.com/ada-test",
+ "bio": "Compte fictif utilisé par les tests automatisés.",
+ "company": null,
+ "location": "Lyon",
+ "blog": null,
+ "public_repos": 42,
+ "followers": 1530,
+ "following": 12,
+ "created_at": "2012-03-04T10:00:00Z",
+ "type": "User"
+}
