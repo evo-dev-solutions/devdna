@@ -1,6 +1,6 @@
 {
   "name": "devdna",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn any public GitHub profile into a visual developer identity: a DNA helix, charts and shareable cards.",
   "license": "MIT",
   "author": "Evo Dev Solutions",
@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/evo-dev-solutions/devdna.git"
   },
-  "homepage": "https://evo-devdna.netlify.app",
+  "homepage": "https://evo-dev-solutions.netlify.app/devdna/",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",

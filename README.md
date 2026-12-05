@@ -8,7 +8,7 @@
 
 Every repository becomes a gene, every language a colour. One username in, a living double helix and shareable cards out.
 
-[**▶ Live demo**](https://evo-devdna.netlify.app) · [Evan You](https://evo-devdna.netlify.app/?u=yyx990803) · [Linus Torvalds](https://evo-devdna.netlify.app/?u=torvalds) · [Andrej Karpathy](https://evo-devdna.netlify.app/?u=karpathy)
+[**▶ Live demo**](https://evo-dev-solutions.netlify.app/devdna/) · [Evan You](https://evo-dev-solutions.netlify.app/devdna/?u=yyx990803) · [Linus Torvalds](https://evo-dev-solutions.netlify.app/devdna/?u=torvalds) · [Andrej Karpathy](https://evo-dev-solutions.netlify.app/devdna/?u=karpathy)
 
 [![CI](https://github.com/evo-dev-solutions/devdna/actions/workflows/ci.yml/badge.svg)](https://github.com/evo-dev-solutions/devdna/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff6ad5.svg)](LICENSE)
@@ -23,11 +23,12 @@ Every repository becomes a gene, every language a colour. One username in, a liv
 |                               |                                                                                                                                                                                                            |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🧬 **A living double helix**  | One base pair per original repository, oldest to newest. Colour = primary language, thickness = stars (log scale), glow = pushed in the last 90 days. Hover or tab through it; Enter opens the repository. |
-| 🏷️ **An explained archetype** | Eight traits (Rayonnant, Bâtisseur, Polyglotte, Mainteneur, Collaborateur, Très actif, Explorateur, Vétéran), each with its exact rule and the measured value. No black box.                               |
+| 🏷️ **An explained archetype** | Eight traits (Influential, Builder, Polyglot, Maintainer, Collaborator, Very active, Explorer, Veteran), each with its exact rule and the measured value. No black box.                                    |
 | 📊 **Interactive charts**     | Language share, repositories created per year, a 13-week activity strip, most-starred and recently active repositories, recurring topics.                                                                  |
 | 🎨 **Card studio**            | Four themes (Nebula, Paper, Terminal, Sunset), two formats (1200×630 social, 840×280 README), export as **PNG** (2×) or **SVG**. Avatars are inlined so exports are self-contained.                        |
 | 🔗 **Shareable URLs**         | `?u=<login>&theme=<id>&format=readme` recreates exactly what you see.                                                                                                                                      |
 | 📎 **README embed**           | Download the README card, drop it in your profile repository, paste the generated snippet.                                                                                                                 |
+| 🌍 **English & French**       | English by default, one click to switch to French (`?lang=fr`); cards and charts follow the language.                                                                                                      |
 | 🌗 **Light & dark**           | Follows your system, remembers your choice.                                                                                                                                                                |
 | 📱 **Mobile-first details**   | The helix turns horizontal on phones; everything reflows.                                                                                                                                                  |
 
@@ -72,13 +73,14 @@ npm install
 npm run build && npx serve dist
 ```
 
-| Script              | Purpose                                                       |
-| ------------------- | ------------------------------------------------------------- |
-| `npm run dev`       | esbuild watch mode                                            |
-| `npm run typecheck` | strict TypeScript (`noUncheckedIndexedAccess`)                |
-| `npm run lint`      | ESLint + typescript-eslint                                    |
-| `npm test`          | 21 unit/integration tests (`node:test`)                       |
-| `npm run test:e2e`  | 7 Playwright scenarios on the production build, GitHub mocked |
+| Script                           | Purpose                                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `npx tsx scripts/screenshots.ts` | Regenerates the README screenshots from the fictional fixture (run `npm run build` first) |
+| `npm run dev`                    | esbuild watch mode                                                                        |
+| `npm run typecheck`              | strict TypeScript (`noUncheckedIndexedAccess`)                                            |
+| `npm run lint`                   | ESLint + typescript-eslint                                                                |
+| `npm test`                       | 21 unit/integration tests (`node:test`)                                                   |
+| `npm run test:e2e`               | 7 Playwright scenarios on the production build, GitHub mocked                             |
 
 ## Tech stack
 

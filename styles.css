@@ -683,3 +683,9 @@ code {
     transition: none;
   }
 }
+.ghost.lang {
+  font:
+    700 12px ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+}

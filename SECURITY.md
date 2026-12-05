@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release on `main` (deployed at https://evo-devdna.netlify.app) is supported.
+Only the latest release on `main` (deployed at https://evo-dev-solutions.netlify.app/devdna/) is supported.
 
 ## Reporting a vulnerability
 
