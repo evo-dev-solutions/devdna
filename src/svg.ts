@@ -1,3 +1,7 @@
+import { fmtNum, getLang, locale, t as tr, tn } from './i18n';
+
+const pct = (share: number, digits: number): string =>
+  `${(share * 100).toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}${getLang() === 'fr' ? '\u202f' : ''}%`;
 // Pure SVG string builders (no DOM): helix, charts and shareable cards. Testable in Node.
 import type { Gene, Profile } from './analyze';
 
@@ -20,7 +24,9 @@ const MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monosp
 export const THEMES: readonly Theme[] = [
   {
     id: 'nebula',
-    label: 'Nébuleuse',
+    get label() {
+      return tr('theme.nebula');
+    },
     bg: ['#0d0a24', '#24104a'],
     ink: '#f4f0ff',
     muted: '#a99fd6',
@@ -31,7 +37,9 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'paper',
-    label: 'Papier',
+    get label() {
+      return tr('theme.paper');
+    },
     bg: ['#f7f2e8', '#efe6d4'],
     ink: '#1f1b14',
     muted: '#6e6556',
@@ -42,7 +50,9 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'terminal',
-    label: 'Terminal',
+    get label() {
+      return tr('theme.terminal');
+    },
     bg: ['#050b07', '#0b1a10'],
     ink: '#c6ffd2',
     muted: '#5f9a6c',
@@ -53,7 +63,9 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'sunset',
-    label: 'Crépuscule',
+    get label() {
+      return tr('theme.sunset');
+    },
     bg: ['#2a0c33', '#7a1f3d'],
     ink: '#fff4ec',
     muted: '#f2b8a8',
@@ -71,7 +83,7 @@ export function themeById(id: string | null | undefined): Theme {
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ESC[c] ?? c);
 const n = (v: number): string => (Math.round(v * 10) / 10).toString();
-const fr = (v: number): string => v.toLocaleString('fr-FR');
+const fr = fmtNum;
 
 export function truncate(s: string, max: number): string {
   return s.length <= max ? s : s.slice(0, Math.max(0, max - 1)).trimEnd() + '…';
@@ -203,7 +215,7 @@ export function languageBar(p: Profile, x: number, y: number, w: number, h: numb
   const rest = p.languages.slice(max).reduce((s, l) => s + l.share, 0);
   const segs = top.map((l) => {
     const sw = l.share * w;
-    const r = `<rect x="${n(cx)}" y="${y}" width="${n(Math.max(0, sw - 2))}" height="${h}" rx="${h / 2}" fill="${l.color}"><title>${esc(l.name)} ${(l.share * 100).toFixed(1)} %</title></rect>`;
+    const r = `<rect x="${n(cx)}" y="${y}" width="${n(Math.max(0, sw - 2))}" height="${h}" rx="${h / 2}" fill="${l.color}"><title>${esc(l.name)} ${pct(l.share, 1)}</title></rect>`;
     cx += sw;
     return r;
   });
@@ -222,7 +234,7 @@ export function languageLegend(p: Profile, x: number, y: number, t: Theme, size:
       const lx = x + i * colWidth;
       return (
         `<circle cx="${lx + 6}" cy="${y - size * 0.35}" r="6" fill="${l.color}"/>` +
-        `<text x="${lx + 18}" y="${y}" font-size="${size}" fill="${t.ink}">${esc(truncate(l.name, 14))} <tspan fill="${t.muted}">${Math.round(l.share * 100)} %</tspan></text>`
+        `<text x="${lx + 18}" y="${y}" font-size="${size}" fill="${t.ink}">${esc(truncate(l.name, 14))} <tspan fill="${t.muted}">${pct(l.share, 0)}</tspan></text>`
       );
     })
     .join('');
@@ -241,10 +253,10 @@ export function yearsChart(p: Profile, w: number, h: number, t: Theme): string {
         years.length <= 14 || i % 2 === 0
           ? `<text x="${n(x + bw / 2)}" y="${h - 4}" font-size="10" text-anchor="middle" fill="${t.muted}">${String(y.year).slice(2)}</text>`
           : '';
-      return `<rect x="${n(x + bw * 0.15)}" y="${n(h - 18 - bh)}" width="${n(bw * 0.7)}" height="${n(Math.max(bh, y.created ? 2 : 0))}" rx="2" fill="${t.accent}"><title>${y.year} : ${y.created} dépôt${y.created > 1 ? 's' : ''} créé${y.created > 1 ? 's' : ''}</title></rect>${label}`;
+      return `<rect x="${n(x + bw * 0.15)}" y="${n(h - 18 - bh)}" width="${n(bw * 0.7)}" height="${n(Math.max(bh, y.created ? 2 : 0))}" rx="2" fill="${t.accent}"><title>${tn('chart.yearTip', y.created, { year: y.year })}</title></rect>${label}`;
     })
     .join('');
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Dépôts créés par année">${bars}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(tr('chart.years'))}">${bars}</svg>`;
 }
 
 /** 13-week strip of public events (GitHub only exposes the last 90 days). */
@@ -263,10 +275,10 @@ export function activityStrip(p: Profile, t: Theme, cell = 13, gap = 3): string 
       const y = (k % 7) * (cell + gap);
       const level = d.count === 0 ? 0 : 0.25 + 0.75 * (d.count / max);
       const fill = d.count === 0 ? t.panel : t.accent;
-      return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${fill}" fill-opacity="${d.count === 0 ? 1 : n(level)}"><title>${d.date} : ${d.count} événement${d.count > 1 ? 's' : ''}</title></rect>`;
+      return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${fill}" fill-opacity="${d.count === 0 ? 1 : n(level)}"><title>${tn('chart.dayTip', d.count, { date: d.date })}</title></rect>`;
     })
     .join('');
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Activité publique des 90 derniers jours">${rects}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(tr('chart.activity'))}">${rects}</svg>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -310,7 +322,7 @@ export function cardSvg(p: Profile, t: Theme, format: CardFormat, avatarDataUrl:
       `<text x="128" y="100" font-size="15" fill="${t.muted}">@${esc(p.login)}</text>` +
       `<rect x="30" y="140" width="${Math.min(260, 26 + p.archetype.label.length * 9)}" height="30" rx="15" fill="${t.accent}"/>` +
       `<text x="44" y="160" font-size="14" font-weight="700" fill="${t.bg[0]}">${esc(p.archetype.label)}</text>` +
-      `<text x="30" y="200" font-size="14" fill="${t.ink}">${fr(p.originals)} dépôts · ${fr(p.stars)} ★ · ${fr(p.followers)} abonnés</text>` +
+      `<text x="30" y="200" font-size="14" fill="${t.ink}">${esc(tr('cardsvg.line', { repos: fr(p.originals), stars: fr(p.stars), followers: fr(p.followers) }))}</text>` +
       languageBar(p, 30, 222, 440, 10, t, 5) +
       languageLegend(p, 30, 258, t, 12, 4, 110) +
       helix +
@@ -337,15 +349,15 @@ export function cardSvg(p: Profile, t: Theme, format: CardFormat, avatarDataUrl:
     (p.bio
       ? `<text x="238" y="266" font-size="19" fill="${t.ink}" fill-opacity="0.85">${esc(truncate(p.bio.replace(/\s+/g, ' '), 82))}</text>`
       : '') +
-    stat(60, fr(p.originals), 'dépôts originaux') +
-    stat(300, fr(p.stars), 'étoiles reçues') +
-    stat(540, fr(p.followers), 'abonnés') +
-    stat(780, `${p.yearsOnGitHub} an${p.yearsOnGitHub > 1 ? 's' : ''}`, 'sur GitHub') +
+    stat(60, fr(p.originals), tr('stat.originals')) +
+    stat(300, fr(p.stars), tr('stat.stars')) +
+    stat(540, fr(p.followers), tr('stat.followers')) +
+    stat(780, tn('years', p.yearsOnGitHub), tr('stat.onGitHub')) +
     languageBar(p, 60, 398, 1080, 12, t, 6) +
     languageLegend(p, 60, 440, t, 16, 5, 210) +
     helix +
     `<text x="60" y="${H - 20}" font-size="15" fill="${t.muted}">DevDNA by Evo Dev Solutions</text>` +
-    `<text x="${W - 60}" y="${H - 20}" font-size="15" text-anchor="end" fill="${t.muted}">Données GitHub publiques · ${esc(dateLabel)}</text>` +
+    `<text x="${W - 60}" y="${H - 20}" font-size="15" text-anchor="end" fill="${t.muted}">${esc(tr('cardsvg.data', { date: dateLabel }))}</text>` +
     `</svg>`
   );
 }

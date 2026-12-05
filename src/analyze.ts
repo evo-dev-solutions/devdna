@@ -1,3 +1,4 @@
+import { fmtNum, t, type I18nKey } from './i18n';
 // Turns raw GitHub data into a developer profile. Everything here is derived from real API fields;
 // anything approximate is labelled by the UI using the `notes` returned alongside.
 import { languageColor } from './colors';
@@ -113,8 +114,6 @@ export function dayBuckets(events: readonly GhEvent[], now: Date, days = 90): Da
   return out;
 }
 
-const fmt = (n: number): string => n.toLocaleString('fr-FR');
-
 export function computeTraits(input: {
   originals: readonly GhRepo[];
   forks: number;
@@ -141,67 +140,30 @@ export function computeTraits(input: {
       now.getTime() - new Date(r.created_at).getTime() > 3 * 365 * DAY,
   ).length;
 
-  if (stars >= 1000)
-    traits.push({
-      id: 'impact',
-      label: 'Rayonnant',
-      rule: '≥ 1 000 étoiles sur ses dépôts originaux',
-      evidence: `${fmt(stars)} étoiles`,
-    });
-  if (originals.length >= 30)
-    traits.push({
-      id: 'builder',
-      label: 'Bâtisseur',
-      rule: '≥ 30 dépôts originaux publics',
-      evidence: `${originals.length} dépôts originaux`,
-    });
-  if (meaningful >= 5)
-    traits.push({
-      id: 'polyglot',
-      label: 'Polyglotte',
-      rule: '≥ 5 langages pesant chacun ≥ 3 %',
-      evidence: `${meaningful} langages`,
-    });
-  if (recentOld >= 2)
-    traits.push({
-      id: 'maintainer',
-      label: 'Mainteneur',
-      rule: '≥ 2 dépôts de plus de 3 ans mis à jour ces 90 derniers jours',
-      evidence: `${recentOld} dépôts`,
-    });
-  if (events.length >= 20 && external / events.length >= 0.3) {
-    traits.push({
-      id: 'collaborator',
-      label: 'Collaborateur',
-      rule: '≥ 30 % de l’activité récente sur les dépôts d’autres personnes',
-      evidence: `${Math.round((external / events.length) * 100)} % de ${events.length} événements`,
-    });
-  }
-  if (events.length >= 50)
-    traits.push({
-      id: 'active',
-      label: 'Très actif',
-      rule: '≥ 50 événements publics sur 90 jours',
-      evidence: `${events.length} événements`,
-    });
-  if (total >= 10 && forks / total >= 0.4)
-    traits.push({
-      id: 'explorer',
-      label: 'Explorateur',
-      rule: '≥ 40 % de forks parmi ses dépôts',
-      evidence: `${Math.round((forks / total) * 100)} % de forks`,
-    });
-  if (years >= 10)
-    traits.push({ id: 'veteran', label: 'Vétéran', rule: 'Compte créé il y a ≥ 10 ans', evidence: `${years} ans sur GitHub` });
+  const add = (id: string, vars: Record<string, string | number>): void => {
+    traits.push(makeTrait(id, vars));
+  };
+  if (stars >= 1000) add('impact', { n: fmtNum(stars) });
+  if (originals.length >= 30) add('builder', { n: fmtNum(originals.length) });
+  if (meaningful >= 5) add('polyglot', { n: meaningful });
+  if (recentOld >= 2) add('maintainer', { n: recentOld });
+  if (events.length >= 20 && external / events.length >= 0.3)
+    add('collaborator', { pct: Math.round((external / events.length) * 100), n: events.length });
+  if (events.length >= 50) add('active', { n: events.length });
+  if (total >= 10 && forks / total >= 0.4) add('explorer', { pct: Math.round((forks / total) * 100) });
+  if (years >= 10) add('veteran', { n: years });
   return traits;
 }
 
-const FALLBACK: Trait = {
-  id: 'rising',
-  label: 'En construction',
-  rule: 'Aucun critère de profil atteint pour l’instant',
-  evidence: 'Chaque dépôt compte',
-};
+/** Labels are resolved in the active language; re-run analyze() after switching language. */
+function makeTrait(id: string, vars: Record<string, string | number> = {}): Trait {
+  return {
+    id,
+    label: t(`trait.${id}` as I18nKey),
+    rule: t(`trait.${id}.rule` as I18nKey),
+    evidence: t(`trait.${id}.ev` as I18nKey, vars),
+  };
+}
 
 export function analyze(data: ProfileData, now = new Date()): Profile {
   const { user, repos, events } = data;
@@ -246,13 +208,9 @@ export function analyze(data: ProfileData, now = new Date()): Profile {
       recent: !!repo.pushed_at && now.getTime() - new Date(repo.pushed_at).getTime() < 90 * DAY,
     }));
 
-  const notes: string[] = [
-    'Langages : langage principal de chaque dépôt original, pondéré par la taille du dépôt (champ « size » de l’API).',
-    'Activité : événements publics des 90 derniers jours, plafonnés à 300 par GitHub. Les contributions privées ne sont pas visibles.',
-  ];
-  if (data.reposTruncated)
-    notes.push(`Seuls les ${repos.length} dépôts mis à jour le plus récemment ont été analysés (sur ${user.public_repos}).`);
-  if (originals.length > genes.length) notes.push(`L’hélice montre les ${genes.length} dépôts originaux les plus récents.`);
+  const notes: string[] = [t('note.languages'), t('note.activity')];
+  if (data.reposTruncated) notes.push(t('note.truncated', { n: repos.length, total: user.public_repos }));
+  if (originals.length > genes.length) notes.push(t('note.genes', { n: genes.length }));
 
   return {
     login: user.login,
@@ -281,7 +239,7 @@ export function analyze(data: ProfileData, now = new Date()): Profile {
       .slice(0, 5),
     topics,
     traits,
-    archetype: traits[0] ?? FALLBACK,
+    archetype: traits[0] ?? makeTrait('rising'),
     genes,
     notes,
   };

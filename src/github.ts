@@ -70,7 +70,7 @@ export function parseUsername(raw: string): string {
     .replace(/^@/, '')
     .replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '')
     .replace(/[/?#].*$/, '');
-  if (!USER_RE.test(s)) throw new GitHubError('invalid', 'Nom d’utilisateur GitHub invalide.');
+  if (!USER_RE.test(s)) throw new GitHubError('invalid', 'Invalid GitHub username.');
   return s;
 }
 
@@ -87,15 +87,15 @@ export class GitHubClient {
     private readonly storage: Storage | null = safeStorage(),
   ) {}
 
-  async loadProfile(username: string, onStep?: (s: string) => void): Promise<ProfileData> {
+  async loadProfile(username: string, onStep?: (s: 'profile' | 'repos' | 'events') => void): Promise<ProfileData> {
     const key = `devdna:v1:${username.toLowerCase()}`;
     const cached = this.read(key);
     if (cached) return cached;
 
-    onStep?.('Profil');
+    onStep?.('profile');
     const user = await this.json<GhUser>(`/users/${username}`);
 
-    onStep?.('Dépôts publics');
+    onStep?.('repos');
     const repos: GhRepo[] = [];
     let page = 1;
     for (; page <= MAX_REPO_PAGES; page++) {
@@ -105,7 +105,7 @@ export class GitHubClient {
     }
     const reposTruncated = repos.length < user.public_repos && page > MAX_REPO_PAGES;
 
-    onStep?.('Activité publique récente');
+    onStep?.('events');
     const events: GhEvent[] = [];
     for (let p = 1; p <= MAX_EVENT_PAGES; p++) {
       let batch: GhEvent[];
@@ -130,7 +130,7 @@ export class GitHubClient {
     try {
       res = await this.fetcher(API + path, { headers: { Accept: 'application/vnd.github+json' } });
     } catch {
-      throw new GitHubError('network', 'Connexion à GitHub impossible. Vérifie ta connexion.');
+      throw new GitHubError('network', 'Could not reach GitHub.');
     }
     if (res.ok) return (await res.json()) as T;
     let message = '';
@@ -142,14 +142,10 @@ export class GitHubClient {
     const remaining = res.headers.get('x-ratelimit-remaining');
     if (res.status === 429 || (res.status === 403 && (remaining === '0' || /rate limit/i.test(message)))) {
       const reset = res.headers.get('x-ratelimit-reset');
-      throw new GitHubError(
-        'rate-limit',
-        'Limite de l’API GitHub atteinte (60 requêtes par heure sans compte).',
-        reset ? new Date(Number(reset) * 1000) : null,
-      );
+      throw new GitHubError('rate-limit', 'GitHub API rate limit reached.', reset ? new Date(Number(reset) * 1000) : null);
     }
-    if (res.status === 404) throw new GitHubError('not-found', 'Ce compte GitHub n’existe pas.');
-    throw new GitHubError('unknown', `Erreur GitHub inattendue (${res.status}).`);
+    if (res.status === 404) throw new GitHubError('not-found', 'GitHub account not found.');
+    throw new GitHubError('unknown', `Unexpected GitHub error (${res.status}).`);
   }
 
   private read(key: string): ProfileData | null {
