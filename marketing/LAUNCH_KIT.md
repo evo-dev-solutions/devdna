@@ -43,4 +43,4 @@ rasterised client-side for PNG. Feedback on the encoding welcome.
 3. Archetype "Rayonnant" with its rule; open "Pourquoi ce profil ?".
 4. Studio: flip themes Nebula → Terminal → Sunset; switch to README format.
 5. Click "Télécharger en PNG"; the card drops into a README.
-6. End card: "DevDNA · open source · evo-dev-solutions.netlify.app/devdna".
+6. End card: "DevDNA · open source · evo-dev-solutions.github.io/devdna".

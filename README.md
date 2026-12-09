@@ -84,7 +84,7 @@ npm run build && npx serve dist
 
 ## Tech stack
 
-TypeScript · SVG · esbuild · node:test · Playwright · GitHub Actions · Netlify. **Zero runtime dependencies**: one 29 kB script (11 kB gzipped).
+TypeScript · SVG · esbuild · node:test · Playwright · GitHub Actions · GitHub Pages. **Zero runtime dependencies**: one 29 kB script (11 kB gzipped).
 
 ## Privacy
 
