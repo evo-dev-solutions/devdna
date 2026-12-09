@@ -11,7 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Changed
 
-- The live demo now lives on the Evo Dev Solutions portal: https://evo-dev-solutions.netlify.app/devdna/
+- The live demo now lives on the Evo Dev Solutions portal: https://evo-dev-solutions.github.io/devdna/
 - README screenshots retaken in English.
 
 ## [1.0.0] - 2026-12-05

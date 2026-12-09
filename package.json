@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/evo-dev-solutions/devdna.git"
   },
-  "homepage": "https://evo-dev-solutions.netlify.app/devdna/",
+  "homepage": "https://evo-dev-solutions.github.io/devdna/",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",

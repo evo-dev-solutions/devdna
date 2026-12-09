@@ -11,7 +11,7 @@ only public data and explaining every number.
 
 **DevDNA 1.0 — sequence any developer.** Type a username: each original repository becomes a base pair coloured by language,
 thickened by stars, glowing if recently active. Get an explained archetype, charts, and export a card in 4 themes as PNG or SVG
-for social media or your profile README. Zero runtime dependencies, fully static. https://evo-dev-solutions.netlify.app/devdna/
+for social media or your profile README. Zero runtime dependencies, fully static. https://evo-dev-solutions.github.io/devdna/
 
 ## LinkedIn
 
@@ -19,7 +19,7 @@ What does your GitHub DNA look like? 🧬
 DevDNA reads public GitHub data and turns every repository into a gene of a rotating double helix. You get an archetype with
 the exact rule behind it (no AI guesswork, no invented stats), charts, and a card to share or embed in your README.
 Built with TypeScript and hand-written SVG, zero dependencies, open source.
-👉 https://evo-dev-solutions.netlify.app/devdna/ · ⭐ https://github.com/evo-dev-solutions/devdna
+👉 https://evo-dev-solutions.github.io/devdna/ · ⭐ https://github.com/evo-dev-solutions/devdna
 #opensource #github #dataviz #typescript
 
 ## Show HN

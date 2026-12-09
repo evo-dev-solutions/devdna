@@ -8,7 +8,7 @@
 
 Every repository becomes a gene, every language a colour. One username in, a living double helix and shareable cards out.
 
-[**▶ Live demo**](https://evo-dev-solutions.netlify.app/devdna/) · [Evan You](https://evo-dev-solutions.netlify.app/devdna/?u=yyx990803) · [Linus Torvalds](https://evo-dev-solutions.netlify.app/devdna/?u=torvalds) · [Andrej Karpathy](https://evo-dev-solutions.netlify.app/devdna/?u=karpathy)
+[**▶ Live demo**](https://evo-dev-solutions.github.io/devdna/) · [Evan You](https://evo-dev-solutions.github.io/devdna/?u=yyx990803) · [Linus Torvalds](https://evo-dev-solutions.github.io/devdna/?u=torvalds) · [Andrej Karpathy](https://evo-dev-solutions.github.io/devdna/?u=karpathy)
 
 [![CI](https://github.com/evo-dev-solutions/devdna/actions/workflows/ci.yml/badge.svg)](https://github.com/evo-dev-solutions/devdna/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff6ad5.svg)](LICENSE)
